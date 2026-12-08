@@ -79,6 +79,7 @@
         .stage-tip { display: none; }
       }
       .stage-wrap {
+        position: relative;
         background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 20px;
@@ -91,6 +92,7 @@
         height: auto;
         border-radius: 12px;
         background: #ddd3c0;
+        cursor: pointer;
       }
       .stage-tip {
         margin: 10px 4px 2px;
@@ -98,6 +100,32 @@
         color: var(--ink-soft);
         line-height: 1.5;
       }
+      .tap-tip {
+        margin: 8px 4px 0;
+        font-size: 15px;
+        color: var(--ink);
+        line-height: 1.5;
+      }
+      .tap-toast {
+        position: absolute;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%) translateY(6px);
+        background: rgba(38, 32, 24, 0.9);
+        color: #fff8ec;
+        font-size: 16px;
+        line-height: 1.45;
+        padding: 10px 18px;
+        border-radius: 18px;
+        width: max-content;
+        max-width: calc(100% - 44px);
+        text-align: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s, transform 0.25s;
+        z-index: 6;
+      }
+      .tap-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
       button { touch-action: manipulation; }
       .loading {
         position: absolute;
@@ -189,6 +217,15 @@
         color: var(--ink-soft);
       }
       .now b { color: var(--ink); font-size: 17px; }
+      /* 点图选部件后自动滚到选色区，落点处轻闪两下描边提示位置（不改变布局） */
+      .flash-hint { animation: hintPulse 0.85s ease-in-out 2; border-radius: 12px; }
+      @keyframes hintPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(30, 79, 216, 0); }
+        50% { box-shadow: 0 0 0 3px var(--accent); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .flash-hint { animation: none; }
+      }
       .now .hex { font-variant-numeric: tabular-nums; text-transform: uppercase; }
       .pal-label {
         font-size: 15px;
@@ -391,6 +428,8 @@
         <section class="stage-wrap">
           <canvas id="stage" width="1290" height="1290" aria-label="玩偶效果图换色预览"></canvas>
           <div class="loading" id="loading">正在识别玩偶的各个部件…</div>
+          <div class="tap-toast" id="tapToast" role="status"></div>
+          <p class="tap-tip">直接点玩偶身上的部位，就能选中它，页面会自动跳到颜色那里，挑个颜色就能换。</p>
           <p class="stage-tip">换色只改变颜色，毛线的纹理、阴影和立体感都会保留。背景布面不会被染色。</p>
         </section>
 
@@ -406,8 +445,8 @@
           <h2>选部件</h2>
           <div class="parts" id="parts"></div>
 
-          <h2>选颜色</h2>
-          <p class="now">正在改：<b id="nowName">—</b> <span class="hex" id="nowHex"></span></p>
+          <h2 id="colorHead">选颜色</h2>
+          <p class="now" id="nowLine">正在改：<b id="nowName">—</b> <span class="hex" id="nowHex"></span></p>
           <div class="swatches" id="swatches"></div>
           <div class="custom-row">
             <div class="picker-wrap"><input type="color" id="picker" value="#a9cfe0" aria-label="自定义颜色" /></div>
@@ -439,6 +478,8 @@
           <p class="foot-note">第十一版眼镜上方扣边 + 全图边缘审计 + 深色纹理强化：① 眼镜上方那一条——用户截图（深蓝脸、黄眼镜）定位镜框顶边到卷毛之间被染成脸色的带，逐列核查证实是垂在额前的白色卷毛被脸椭圆和镜片内侧翻色整带划给脸（可见镜框列上方压 2–15px、卷毛盖住镜框的列整片垂毛最厚约 70px，连纯白像素都被翻成脸）。修法按原图几何扣边：逐列取镜框顶沿（中值平滑加斜率钳制），线以上脸像素改判毛 6990px，无镜框证据的列再顺着近中性白色往下扣到真脸奶油色为止，鼻梁上方两框之间一并处理；镜片内侧、桥下、两颊真脸分毫未动，用户同款撞色放大复查：镜框直接贴着卷毛、蓝色带消失。② 全图边缘审计：12 个部件整圈边界内外各查 3–5px——每部件纯色诊断图逐条边放大过，再用三套撞色做「染色后对比度突增」定量扫描，可见残点从 346/252/277 降到 163/119/134；查出并修掉：镜框顶沿扣边后新露的抗锯齿灰线、脚与尾巴根之间的线影口袋（453px 逐轮长满）、尾巴顶沿亮毛丝簇 27px、尾巴右缘亮毛刺沟、尾巴与尾巴尖两段接缝影带、围巾与蝴蝶结之间的影缝、右镜片内一条被误标成毛的 30px 细线（归还脸）；剩余逐簇核对全是本就不染的：眼珠影线 52px、登山扣环内高光线 9px、尾巴尖一处布面色的针织孔边缘 13px、原图光学模糊的 1–2px 边缘列约 34px。③ 纹理保留列为验收项：每部件在浅色、中间色、深蓝、近黑四档各渲一次量局部梯度与明暗跨度——浅/中/深蓝原本就达标（0.41–1.31 倍），近黑 #23252a 原本只有 0.22–0.35 倍、放大看整片发平像塑料，本版把近黑高光斜坡从明度 0.13 放宽到 0.30、深色加性混合加强，近黑下各部件梯度保住 0.44–0.72 倍、中位明度仍钉在目标值（不变灰），#3b2f2f 从 0.24–0.30 提到 0.37–0.46，纯黑与深蓝复验无回退。回归：背景误染 0，恢复原色与原图逐字节一致，其余部件像素数与第十版一致（仅脸↔毛按本版扣边互换）。本版仍不上线，等确认后再发布。</p>
           <p class="foot-note">第十二版耳朵整圈 + 毛色左上角 + 新增配色：① 耳朵溢出——逐耳放大核查定位在耳边掩码外圈一整圈布面混色 fringe（耳尖上方与两耳外侧，中位 RGB 232/211/151、饱和度 0.34 的米色混色像素被算进耳边），两轮逐层修剪：贴着未标记区且拿不出强黄线色证据的耳边像素剔除约 960px（耳心同法核查 0），修剪后把掩码边界描回原图逐耳对过，耳边已贴合黄色针织轮廓；耳根与头顶卷毛交界被误收进耳朵的近白毛束约 20px 归还毛色。② 耳心↔耳边分界重新对齐：两者之间夹着的约 280px 毛色线（右耳外侧最明显）按颜色证据逐像素归边（黄归耳边、蓝归耳心、无证据按 5x5 多数），撞色下两耳分界不再露白线；耳心内部与原图颜色复核：耳心里的强黄像素、耳边里的强蓝像素均为 0。③ 毛色左上角缺色——头顶左段（左耳与挂绳之间）卷毛顶排 fringe 被背景洪泛整段吞掉、毛顶沿成台阶状缺口，逐列按毛顶上方 ≤3px 定点吸收 165px；头部整圈同类扫（被毛两侧夹住或 8 邻域毛 ≥5、且非深影）净吸收 17px，左脸颊旁一条疑似竖线实测是玩偶投在布面上的影子（饱和度 0.38），两道颜色门都过不了、分毫未动。④ 新增 6 套配色：蜜桃乌龙、薄荷巧克力、香芋奶茶、海盐柠檬、黑莓桑葚、焦糖布丁，每套 12 部件配齐，连同原有 6 套共 12 套，按钮自动换行不挤。回归：其余 9 个部件像素数与第十一版逐一相同（仅毛/耳边/耳心按本版互换），6 套随机撞色模拟下未标记背景像素变化 0，恢复原色仍走原图直拷、逐字节一致，渲染与纹理逻辑未动。本版仍不上线，等确认后再发布。</p>
           <p class="foot-note">第十三版适老化 + 秒开 + 离线：① 给长辈用整体放大一号——部件按钮高 48→62px、字 15→18px，色卡色块高 44→56px、最小列宽 46→58px，配色方案按钮高 40→54px、字 14→17px，随机搭配与恢复/下载按钮高到 58px，标题 19→22px，间距同步拉开，预览图布局与滚动固定方式不变。② 秒开：分类标签图在构建时用与现版完全相同的 classify() 预计算，RLE 压缩后 base64 嵌入页面（压缩后 15043 字节，还原 1664100 个像素），打开时解码加双重校验（逐标签计数 + FNV-1a 哈希 b1d7543a）只要几十毫秒，不再等现场识别；校验不过自动回退运行时分类，classify() 原样保留。构建时逐像素验证：嵌入标签与现版分类重跑结果差异 0，12 个部件像素数与第十二版逐一相同（毛 148150、脸 39369、眼镜 8020、耳朵边 9612、耳心 17154、登山扣 25936、围巾 21198、蝴蝶结 23967、脚 26621、尾巴 33392、尾巴尖 13044、嘴巴 1785），前十二版修的边缘不回退；中位饱和度/明度也随标签一并预置，渲染公式不变。③ 离线：页面注册同目录的 sw.js（缓存优先：页面本体、玩偶原图与图标），发布时随页面一起上传；没有 sw.js 或注册失败时静默跳过、页面照常工作。回归：随机撞色多套、背景误染 0、恢复原色逐字节一致（沿用原图直拷路径，本版未动）。本版仍不上线，等确认后再发布。</p>
+          <p class="foot-note">第十六版点图选部件：直接点预览图就能选中部件——点击位置按画布实际显示尺寸换算回原图坐标，查嵌入的标签图定位部件，命中后下方部件按钮同步高亮、该部件在图上描蓝边提亮闪两下，再点色卡即可换色；点到背景布面、眼珠、登山扣环孔或金属杆时不切换，只轻提示「这里不能换色，点玩偶身上试试」。构建前用嵌入标签逐部件实测：12 个部件各取最深处一点点选全部命中，带 ±14px 抖动（模拟手指点偏）除细长的眼镜框 14/16 外其余全中，嘴巴、尾巴尖两个小部件 16/16；两只眼珠中心离最近的部件像素 19px 以上、环孔与四角背景更远，全部正确落空走提示；点在部件边缘未标记的抗锯齿线、接缝影线上时按 16px 内最近部件兜底，不会点了没反应。下载效果图前会先取消闪烁高亮，高亮不会被拍进下载图。回归：部件范围、渲染与收藏逻辑未动，恢复原色仍与原图逐字节一致。本版仍不上线，等确认后再发布。</p>
+          <p class="foot-note">第十七版点完自动跳到颜色：在预览图上点中部件并选中后，页面自动平滑滚动到「选颜色」区，不用再手动往下滑；滚动距离按粘性置顶的预览图高度让位，落点时玩偶仍在屏幕顶部可见、「选颜色」标题正好落在图下方；落点后「正在改」一行与色卡区描边轻闪两下提示位置（系统开了减少动态效果时不闪、直接跳）。点到背景等不能换色的区域不滚动、只给原有轻提示；用下方按钮选部件保持原样、不触发滚动。部件范围、渲染与收藏逻辑未动。</p>
           <details class="record-details">
             <summary>第十版逐套验收记录（72 套：种子 / 类型 / 背景误染 / 候选点 / 结论）</summary>
             <table class="record-table">
@@ -800,6 +841,9 @@
       var loadingEl = document.getElementById("loading");
       var btnReset = document.getElementById("btnReset");
       var btnDownload = document.getElementById("btnDownload");
+      var colorHead = document.getElementById("colorHead");
+      var nowLine = document.getElementById("nowLine");
+      var stageWrap = document.querySelector(".stage-wrap");
 
       PARTS.forEach(function (p) {
         var b = document.createElement("button");
@@ -847,6 +891,33 @@
       function setActive(id) {
         activeId = id;
         refreshUI();
+      }
+      // 点图选中部件后，把页面平滑滚到「选颜色」区，省得再手动往下滑。
+      // 预览图是粘性置顶的：手机上滚动距离要让出图高，标题落在图下方；
+      // 落点后「正在改」一行和色卡区轻闪两下描边，提示颜色在这里选。
+      // 只在点图时调用；用按钮选部件保持原样不滚动。
+      var hintTimer = null, hintOffTimer = null;
+      function scrollToColors() {
+        if (!colorHead) return;
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var offset = 14;
+        if (window.innerWidth < 860 && stageWrap) offset = stageWrap.offsetHeight + 18;
+        var y = colorHead.getBoundingClientRect().top + window.pageYOffset - offset;
+        if (y < 0) y = 0;
+        window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+        if (hintTimer) clearTimeout(hintTimer);
+        if (hintOffTimer) clearTimeout(hintOffTimer);
+        hintTimer = setTimeout(function () {
+          [nowLine, swatchesEl].forEach(function (el) {
+            if (!el) return;
+            el.classList.remove("flash-hint");
+            void el.offsetWidth; // 重启动画
+            el.classList.add("flash-hint");
+          });
+          hintOffTimer = setTimeout(function () {
+            [nowLine, swatchesEl].forEach(function (el) { if (el) el.classList.remove("flash-hint"); });
+          }, 1900);
+        }, reduce ? 60 : 480);
       }
       function refreshUI() {
         var btns = partsEl.children;
@@ -992,6 +1063,7 @@
       btnDownload.addEventListener("click", function () {
         if (!ready) return;
         flushRender(); // 先把待渲染的颜色补上，保证下载图与最新状态一致
+        cancelFlash(); // 点图选部件的闪烁高亮只在屏幕上， 别带进下载图
         canvas.toBlob(function (blob) {
           if (!blob) return;
           var a = document.createElement("a");
@@ -3286,6 +3358,132 @@
           navigator.serviceWorker.register("sw.js").catch(function () {});
         } catch (e) { /* 静默跳过 */ }
       }
+
+      // ---------- 点图选部件 ----------
+      // 直接点预览图：用 getBoundingClientRect 把点击位置换算回 1290×1290
+      // 的画布像素（桌面 width:100%、手机 height 定高两种排版都是等比缩
+      // 放、画布盒子与图片严丝合缝，没有留白偏移），再查嵌入的标签图。
+      // 点在未标记像素上（部件边缘的抗锯齿线、接缝影线）时，在 16px 欧
+      // 氏半径内找最近的部件像素兜底——实测两只眼珠中心离最近的部件像
+      // 素都有 19px 以上、背景更远，所以眼珠、登山扣环孔、金属杆和背景
+      // 布面仍会落空走提示，不会误选；嘴巴（最深处 20px）、尾巴尖这类
+      // 小部件点中后带 ±14px 抖动也稳命中（构建前用嵌入标签逐部件实
+      // 测过 12 个部件的深点与抖动命中率）。
+      var tapToast = document.getElementById("tapToast");
+      var toastTimer = 0;
+      function showToast(msg, ms) {
+        tapToast.textContent = msg;
+        tapToast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { tapToast.classList.remove("show"); }, ms || 2000);
+      }
+      function pickLabel(x, y) {
+        var R = 16, best = 0, bestD = Infinity;
+        var x0 = Math.max(0, x - R), x1 = Math.min(W - 1, x + R);
+        var y0 = Math.max(0, y - R), y1 = Math.min(H - 1, y + R);
+        for (var yy = y0; yy <= y1; yy++) {
+          for (var xx = x0; xx <= x1; xx++) {
+            var lb = labels[yy * W + xx];
+            if (lb > 0) {
+              var dx = xx - x, dy = yy - y, dd = dx * dx + dy * dy;
+              if (dd < bestD && dd <= R * R) { bestD = dd; best = lb; }
+            }
+          }
+        }
+        return best;
+      }
+      // 选中反馈：把该部件在画布上提亮并描一圈蓝边，闪两下后恢复。只改
+      // 画布位图、不动 outData，恢复就是把该部件包围盒从 outData 原样
+      // 贴回；期间用户换了色，outData 已是新色，贴回的也是新画面
+      var flashBox = null;
+      var flashToken = 0;
+      function restoreFlash() {
+        if (flashBox && outData) {
+          ctx.putImageData(outData, 0, 0, flashBox[0], flashBox[1],
+            flashBox[2] - flashBox[0] + 1, flashBox[3] - flashBox[1] + 1);
+        }
+        flashBox = null;
+      }
+      function cancelFlash() {
+        flashToken++;
+        restoreFlash();
+      }
+      function drawFlash(id) {
+        var box = partBox[id], idxs = partPixels[id];
+        if (!box || !idxs || !outData || !labels) return;
+        var lab = LABEL[id];
+        var bw = box[2] - box[0] + 1, bh = box[3] - box[1] + 1;
+        var img = ctx.createImageData(bw, bh);
+        var d = img.data, src = outData.data;
+        var yy, xx;
+        for (yy = 0; yy < bh; yy++) {
+          var sOff = ((box[1] + yy) * W + box[0]) * 4, dOff = yy * bw * 4;
+          for (xx = 0; xx < bw * 4; xx++) d[dOff + xx] = src[sOff + xx];
+        }
+        var mark = new Uint8Array(bw * bh); // 1=部件内部 2=部件边缘
+        for (var k = 0; k < idxs.length; k++) {
+          var i = idxs[k], px = i % W, py = (i / W) | 0;
+          var edge = px === 0 || py === 0 || px === W - 1 || py === H - 1 ||
+            labels[i - 1] !== lab || labels[i + 1] !== lab ||
+            labels[i - W] !== lab || labels[i + W] !== lab;
+          mark[(py - box[1]) * bw + (px - box[0])] = edge ? 2 : 1;
+        }
+        // 描边向外扩 1px：手机上图缩到约 1/4，1px 的边看不清，扩完约
+        // 3px 宽才够醒目
+        var dil = new Uint8Array(bw * bh);
+        for (var ly = 0; ly < bh; ly++) {
+          for (var lx = 0; lx < bw; lx++) {
+            if (mark[ly * bw + lx] !== 2) continue;
+            for (var oy = -1; oy <= 1; oy++) {
+              for (var ox = -1; ox <= 1; ox++) {
+                var nx = lx + ox, ny = ly + oy;
+                if (nx >= 0 && ny >= 0 && nx < bw && ny < bh && mark[ny * bw + nx] !== 1) {
+                  dil[ny * bw + nx] = 1;
+                }
+              }
+            }
+          }
+        }
+        for (var q = 0; q < bw * bh; q++) {
+          var o = q * 4;
+          if (mark[q] === 2 || dil[q]) {
+            d[o] = 37; d[o + 1] = 99; d[o + 2] = 235; d[o + 3] = 255;
+          } else if (mark[q] === 1) {
+            d[o] += (255 - d[o]) * 0.45;
+            d[o + 1] += (255 - d[o + 1]) * 0.45;
+            d[o + 2] += (255 - d[o + 2]) * 0.45;
+          }
+        }
+        ctx.putImageData(img, box[0], box[1]);
+        flashBox = box;
+      }
+      function flashPart(id) {
+        restoreFlash();
+        var token = ++flashToken;
+        drawFlash(id);
+        setTimeout(function () { if (token === flashToken) restoreFlash(); }, 300);
+        setTimeout(function () { if (token === flashToken) drawFlash(id); }, 430);
+        setTimeout(function () { if (token === flashToken) restoreFlash(); }, 780);
+      }
+      canvas.addEventListener("click", function (ev) {
+        if (!ready || !labels) { showToast("图片还在准备中，马上就好"); return; }
+        var rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var x = Math.floor((ev.clientX - rect.left) / rect.width * W);
+        var y = Math.floor((ev.clientY - rect.top) / rect.height * H);
+        if (x < 0) x = 0; if (x > W - 1) x = W - 1;
+        if (y < 0) y = 0; if (y > H - 1) y = H - 1;
+        var lb = pickLabel(x, y);
+        if (lb > 0) {
+          var part = PARTS[lb - 1];
+          setActive(part.id);
+          flashPart(part.id);
+          showToast("选中了「" + part.name + "」，挑个颜色给它换上", 2400);
+          scrollToColors();
+        } else {
+          showToast("这里不能换色，点玩偶身上试试");
+        }
+      });
 
       // ---------- 启动 ----------
       refreshUI();
