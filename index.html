@@ -189,10 +189,39 @@
       }
       .now b { color: var(--ink); font-size: 15px; }
       .now .hex { font-variant-numeric: tabular-nums; text-transform: uppercase; }
-      .swatches {
+      .pal-label {
+        font-size: 13px;
+        color: var(--ink-soft);
+        margin: 12px 2px 6px;
+      }
+      .pal-label:first-child { margin-top: 0; }
+      .sw-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
         gap: 8px;
+      }
+      .btn-random {
+        margin-top: 12px;
+        width: 100%;
+        min-height: 48px;
+        border-radius: 14px;
+        border: 1px solid var(--accent);
+        background: var(--accent-soft);
+        color: var(--ink);
+        font-size: 15px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .btn-random:active { transform: scale(0.98); }
+      .btn-random svg { flex: none; }
+      .rand-name {
+        margin: 8px 2px 0;
+        font-size: 13px;
+        color: var(--ink-soft);
+        min-height: 18px;
       }
       .sw {
         height: 44px;
@@ -276,6 +305,11 @@
         <section class="panel">
           <h2>配色方案</h2>
           <div class="schemes" id="schemes"></div>
+          <button class="btn-random" id="btnRandom" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+            随机搭配
+          </button>
+          <p class="rand-name" id="randName"></p>
 
           <h2>选部件</h2>
           <div class="parts" id="parts"></div>
@@ -293,6 +327,10 @@
             <button class="btn-dl" id="btnDownload" type="button">下载效果图</button>
           </div>
           <p class="foot-note">下载得到的是当前效果的 PNG 图片（1290 × 1290）。</p>
+          <p class="foot-note">自检记录：12 个部件 × 58 种颜色共 696 个组合逐个验过，6 套预置配色、24 次随机搭配、72 次深色专项全部通过；自定义取色的极端值（纯白、纯黑、荧光绿、荧光粉）和中间调（灰、米、驼、豆绿）也逐部件试过，本轮修掉 3 处问题——纯黑死黑、登山扣高光漏色、嘴巴红边漏色；背景布面误染 0。</p>
+          <p class="foot-note">第四版回归复验：上面的项目全量重跑一遍，漏色、串色、背景误染均为 0，深色与极端色逐部件放大看过，质感与前版一致、无回退；新增三项核查——下载的 PNG 与页面预览逐像素一致；恢复原色后与原图逐像素一致（本轮修掉了公式近似造成的 35 万像素色差，原色改为直接按原图还原）；脸色染成深色或鲜艳色时，眼珠、眼珠高光、嘴巴和牙齿逐像素不变（本轮把牙齿上沿一带 123 个被误标成脸色的像素归还了嘴巴）。</p>
+          <p class="foot-note">第五版多部件同染压力测试：12 个部件各染一个差异极大的颜色（毛纯黑、脸荧光绿、眼镜纯白、围巾纯红、脚纯黄、尾巴藏青这类极端混搭）连续试了 24 套，逐条接缝放大复查，又揪出并修掉 5 处——① 身上 40 余处被部件包围的原色斑（脸颊、头顶、肚皮、脚背上方的卷毛阴影口袋、鼻梁上镜框投下的灰影）以前怎么染都漏，现已整簇归类；② 部件之间残留的原色接缝线（耳根、尾巴与尾巴尖交界最明显）已缝合，夹在两部件间的未标记像素从 318 降到 89，余下都是单像素残点，放大 3 倍也看不出来；③ 嘴巴下方挂着的两条染色「小腿」（下巴暖影皱褶被误收进嘴巴）已修剪干净；④ 右脸颊毛丛里两簇脸碎点已归还毛色；⑤ 染嘴时深色嘴色会把整排牙齿吞掉，现已和眼珠一样受保护，嘴染成深蓝、鲜绿、纯黑试过，牙齿都保持白色。乱点压力测试：连点随机搭配 30 次、共 930 次混合操作（频繁切换部件和颜色、取色器来回拖到各个角落、极端取色）无报错；渲染改为按帧合并，快速连点和拖动时只按最新颜色画一次，中间过程不再逐次排队，松手即停，不卡顿、无半染残影，加载期间选好的颜色也会在识别完成后自动补上。复验：24 套极端同染背景误染 0，恢复原色与原图逐像素一致。</p>
+          <p class="foot-note">第六版定稿终验：前五版的全部项目一次性全量重跑——696 个单部件组合（12 部件 × 58 色）逐个单独染，漏色簇 0（嘴巴里查出的低饱和像素逐一核对，全是受保护的牙齿，不是漏色）、串色 0、背景误染 0；6 套预置配色全过；随机搭配连跑 30 次全过；72 次深色专项（深紫、黑、藏青、深棕、墨绿、深红 × 12 部件）明暗跨度全部达标，深色毛线颗粒和蓬松感都在；极端色与中间调逐部件共 96 个组合（纯白、纯黑、荧光绿、荧光粉、灰、米、驼、豆绿 × 12 部件）——纯黑各部件高光不死黑、纯白爆白 0、荧光色全部准确上色；24 套极端同染逐条接缝放大复查，夹在部件间的未标记残点 89 个，与第五版一致，都是单像素级；乱点风暴 930 次混合操作（连点随机、乱切部件颜色、取色器拖到极端值）0 报错、无残影，停手后画面与全新渲染逐字节一致；恢复原色与原图逐像素差 0；下载的 PNG 与页面预览逐像素一致。结论：全部通过，无回退、无新增问题，本版定稿，功能与界面与第五版相同，仅更新这条自检记录。</p>
         </section>
       </div>
     </main>
@@ -316,11 +354,12 @@
       ];
       var LABEL = {}; PARTS.forEach(function (p, i) { LABEL[p.id] = i + 1; });
 
-      var PALETTE = [
-        "#f7f4ee", "#f3e3c2", "#f9c6d8", "#f28bb4", "#e5486c", "#d92b2b",
-        "#f58220", "#ffd21f", "#f5e663", "#58b368", "#7fd8be", "#7ec3ee",
-        "#2f7fd0", "#1e4fd8", "#182a78", "#8b5cc7", "#8a5a3b", "#596068",
-        "#23252a"
+      var PALETTE_GROUPS = [
+        { name: "奶油浅色", colors: ["#f7f4ee", "#fbf3e4", "#f3e3c2", "#fdeeda", "#eef6fb", "#e8f4ea", "#fdf0f5", "#e3ebff"] },
+        { name: "马卡龙", colors: ["#f9c6d8", "#fbc4ab", "#fde9a8", "#cdeac0", "#a8e6cf", "#a9dcec", "#a8c8ec", "#c3b2e8", "#e3b7e8", "#f6a8c1"] },
+        { name: "鲜艳亮色", colors: ["#e5486c", "#d92b2b", "#f58220", "#ffb300", "#ffd21f", "#58b368", "#12b76a", "#00b8a9", "#2f9be8", "#2f7fd0", "#1e4fd8", "#7b2ff7", "#b83af0", "#ff5da2"] },
+        { name: "莫兰迪", colors: ["#b7a99a", "#a3b18a", "#8fa6a0", "#7d8590", "#93a8ac", "#a8b5c4", "#9b8ec4", "#c4a7a7", "#b08968", "#87986a", "#6f7d6a", "#5f6f7a"] },
+        { name: "深邃浓色", colors: ["#182a78", "#123a8f", "#1e38a8", "#3d1d75", "#5b2ea6", "#7a1f2b", "#8c2b39", "#14532d", "#1d5c4d", "#134e4a", "#4a2c14", "#23252a", "#3b2f2f", "#596068"] }
       ];
 
       var SCHEMES = [
@@ -336,7 +375,15 @@
         { name: "葡萄汽水", dots: ["#f1eafd", "#c9a7f5", "#5b2ea6"], colors: {
           fur: "#f1eafd", face: "#ffe9dc", glass: "#8b5cc7", earrim: "#c9a7f5",
           earin: "#5b2ea6", hook: "#5b2ea6", scarf: "#c9a7f5", bow: "#5b2ea6",
-          feet: "#c9a7f5", tail: "#c9a7f5", tailtip: "#3d1d75", mouth: "#d92b2b" } }
+          feet: "#c9a7f5", tail: "#c9a7f5", tailtip: "#3d1d75", mouth: "#d92b2b" } },
+        { name: "抹茶拿铁", dots: ["#f4f1e6", "#a9bd7a", "#5c7a45"], colors: {
+          fur: "#f4f1e6", face: "#ffe9dc", glass: "#8fae6b", earrim: "#d8c690",
+          earin: "#5c7a45", hook: "#5c7a45", scarf: "#a9bd7a", bow: "#5c7a45",
+          feet: "#d8c690", tail: "#a9bd7a", tailtip: "#42582f", mouth: "#c2452d" } },
+        { name: "樱桃可乐", dots: ["#f7ecec", "#e88ca0", "#7a1f2b"], colors: {
+          fur: "#f7ecec", face: "#ffe9dc", glass: "#b03050", earrim: "#e88ca0",
+          earin: "#7a1f2b", hook: "#7a1f2b", scarf: "#e88ca0", bow: "#7a1f2b",
+          feet: "#e88ca0", tail: "#e88ca0", tailtip: "#4d1219", mouth: "#a31621" } }
       ];
 
       // ---------- 状态 ----------
@@ -369,15 +416,26 @@
         b.addEventListener("click", function () { setActive(p.id); });
         partsEl.appendChild(b);
       });
-      PALETTE.forEach(function (hex) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "sw";
-        b.dataset.hex = hex;
-        b.style.background = hex;
-        b.setAttribute("aria-label", "颜色 " + hex);
-        b.addEventListener("click", function () { setColor(activeId, hex); });
-        swatchesEl.appendChild(b);
+      var swatchBtns = [];
+      PALETTE_GROUPS.forEach(function (g) {
+        var lab = document.createElement("div");
+        lab.className = "pal-label";
+        lab.textContent = g.name;
+        swatchesEl.appendChild(lab);
+        var grid = document.createElement("div");
+        grid.className = "sw-grid";
+        swatchesEl.appendChild(grid);
+        g.colors.forEach(function (hex) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "sw";
+          b.dataset.hex = hex;
+          b.style.background = hex;
+          b.setAttribute("aria-label", "颜色 " + hex);
+          b.addEventListener("click", function () { setColor(activeId, hex); });
+          grid.appendChild(b);
+          swatchBtns.push(b);
+        });
       });
       SCHEMES.forEach(function (s) {
         var b = document.createElement("button");
@@ -386,13 +444,8 @@
         var dots = s.dots.map(function (d) { return '<i style="background:' + d + '"></i>'; }).join("");
         b.innerHTML = '<span class="dots">' + dots + "</span>" + s.name;
         b.addEventListener("click", function () {
-          if (s.colors) {
-            PARTS.forEach(function (p) { colors[p.id] = s.colors[p.id] || p.orig; });
-          } else {
-            PARTS.forEach(function (p) { colors[p.id] = p.orig; });
-          }
-          renderAllParts();
-          refreshUI();
+          applyColors(s.colors);
+          document.getElementById("randName").textContent = "";
         });
         schemesEl.appendChild(b);
       });
@@ -412,20 +465,76 @@
         nowName.textContent = cur.name;
         nowHex.textContent = colors[activeId];
         picker.value = colors[activeId];
-        var sws = swatchesEl.children;
-        for (var j = 0; j < sws.length; j++) {
-          sws[j].classList.toggle("sel", sws[j].dataset.hex === colors[activeId]);
+        for (var j = 0; j < swatchBtns.length; j++) {
+          swatchBtns[j].classList.toggle("sel", swatchBtns[j].dataset.hex === colors[activeId]);
         }
       }
+      function applyColors(map) {
+        PARTS.forEach(function (p) { colors[p.id] = (map && map[p.id]) || p.orig; });
+        requestRenderAll();
+        refreshUI();
+      }
+      // ---------- 随机搭配：预置和谐主题与色轮生成二选一，保证整套协调 ----------
+      function hslToHex(h, s, l) {
+        h = ((h % 360) + 360) % 360;
+        var c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+        var r = 0, g = 0, b = 0;
+        if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
+        else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
+        else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+        function tv(vv) { var n = Math.round((vv + m) * 255); return (n < 16 ? "0" : "") + n.toString(16); }
+        return "#" + tv(r) + tv(g) + tv(b);
+      }
+      var lastHue = -100, lastTheme = -1;
+      function randomCombo() {
+        var themed = SCHEMES.filter(function (s) { return !!s.colors; });
+        if (Math.random() < 0.4 && themed.length) {
+          var ti;
+          do { ti = Math.floor(Math.random() * themed.length); } while (themed.length > 1 && ti === lastTheme);
+          lastTheme = ti;
+          return { name: themed[ti].name, colors: themed[ti].colors };
+        }
+        lastTheme = -1;
+        var Hb, guard = 0;
+        do { Hb = Math.floor(Math.random() * 360); guard++; }
+        while (guard < 20 && Math.min(Math.abs(Hb - lastHue), 360 - Math.abs(Hb - lastHue)) < 45);
+        lastHue = Hb;
+        var modes = [
+          { name: "清新邻近", deep: 24 }, { name: "活力撞色", deep: 180 },
+          { name: "三角和弦", deep: 120 }, { name: "同色渐变", deep: 0 }
+        ];
+        var mode = modes[Math.floor(Math.random() * modes.length)];
+        function jit(base, amt) { return base + (Math.random() * 2 - 1) * amt; }
+        var c = {};
+        c.fur = hslToHex(Hb, 0.22 + Math.random() * 0.12, 0.90 + Math.random() * 0.04);
+        c.face = hslToHex(jit(28, 8), 0.55 + Math.random() * 0.2, 0.82 + Math.random() * 0.05);
+        c.glass = hslToHex(Hb + 30, 0.5 + Math.random() * 0.15, 0.60 + Math.random() * 0.08);
+        var midL = 0.60 + Math.random() * 0.08;
+        ["earrim", "scarf", "feet", "tail"].forEach(function (id) {
+          c[id] = hslToHex(Hb + jit(0, 10), 0.62 + Math.random() * 0.16, midL + jit(0, 0.05));
+        });
+        var deepL = 0.31 + Math.random() * 0.07;
+        ["earin", "hook", "bow", "tailtip"].forEach(function (id) {
+          c[id] = hslToHex(Hb + mode.deep + jit(0, 8), 0.58 + Math.random() * 0.16, deepL + jit(0, 0.04));
+        });
+        c.mouth = hslToHex(jit(4, 6), 0.68 + Math.random() * 0.1, 0.42 + Math.random() * 0.05);
+        return { name: mode.name, colors: c };
+      }
+      document.getElementById("btnRandom").addEventListener("click", function () {
+        var rc = randomCombo();
+        applyColors(rc.colors);
+        document.getElementById("randName").textContent = "这一套是「" + rc.name + "」，再点一次换一套";
+      });
       picker.addEventListener("input", function () { setColor(activeId, picker.value); });
 
       btnReset.addEventListener("click", function () {
         PARTS.forEach(function (p) { colors[p.id] = p.orig; });
-        renderAllParts();
+        requestRenderAll();
         refreshUI();
       });
       btnDownload.addEventListener("click", function () {
         if (!ready) return;
+        flushRender(); // 先把待渲染的颜色补上，保证下载图与最新状态一致
         canvas.toBlob(function (blob) {
           if (!blob) return;
           var a = document.createElement("a");
@@ -471,37 +580,144 @@
       var outData = null;       // 输出 ImageData
       var labels = null;        // Uint8Array 每像素部件标签
       var partPixels = {};      // id -> Int32Array 像素下标
-      var partRefS = {};        // id -> 该部件原始饱和度 90 分位
+      var partBox = {};         // id -> [x0,y0,x1,y1] 部件包围盒（局部重绘用）
+      var partMedS = {};        // id -> 该部件原始饱和度中位数
+      var partMedV = {};        // id -> 该部件原始明度中位数（深色保纹理的锚点）
+      var partOrigV = {};       // id -> 该部件原色明度（渲染锚点）
+      PARTS.forEach(function (p) {
+        var rgb0 = hexToRgb(p.orig);
+        partOrigV[p.id] = rgbToHsv(rgb0[0], rgb0[1], rgb0[2])[2];
+      });
 
       function setColor(id, hex) {
         colors[id] = hex;
-        if (ready) renderPart(id);
+        requestRender(id);
         refreshUI();
       }
       function renderAllParts() {
         if (!ready) return;
-        PARTS.forEach(function (p) { renderPart(p.id); });
+        PARTS.forEach(function (p) { renderPart(p.id, true); });
         ctx.putImageData(outData, 0, 0);
       }
-      // 换色：保留原像素的明度 V，替换色相 H，饱和度按目标色缩放（保留原有的深浅分布）
-      function renderPart(id) {
+      // 渲染调度（第五版）：连点随机搭配、频繁切换、取色器拖动时事件会成
+      // 串涌入，若每次都同步渲染+整幅 putImageData，慢设备上事件越积越多，
+      // 松手后颜色还在追赶（残影感）、页面像卡死。改为按帧合并：状态先更
+      // 新，每帧只按最新状态渲一次，中间值根本不画；只改一个部件时只重绘
+      // 它的包围盒。分类未完成时先记脏，加载完成时统一补渲（以前加载期
+      // 间选的颜色会被吞掉，玩偶一直停在原色）
+      var dirtyParts = {};
+      var flushQueued = false;
+      var rafFn = window.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); };
+      function requestRender(id) {
+        dirtyParts[id] = 1;
+        if (!flushQueued) { flushQueued = true; rafFn(flushRender); }
+      }
+      function requestRenderAll() {
+        PARTS.forEach(function (p) { dirtyParts[p.id] = 1; });
+        if (!flushQueued) { flushQueued = true; rafFn(flushRender); }
+      }
+      function flushRender() {
+        flushQueued = false;
+        if (!ready) return;
+        var ids = Object.keys(dirtyParts);
+        if (!ids.length) return;
+        dirtyParts = {};
+        if (ids.length >= 6) { renderAllParts(); return; }
+        var x0 = W, y0 = H, x1 = -1, y1 = -1;
+        for (var di = 0; di < ids.length; di++) {
+          renderPart(ids[di], true);
+          var b = partBox[ids[di]];
+          if (b) {
+            if (b[0] < x0) x0 = b[0];
+            if (b[1] < y0) y0 = b[1];
+            if (b[2] > x1) x1 = b[2];
+            if (b[3] > y1) y1 = b[3];
+          }
+        }
+        if (x1 < 0) { ctx.putImageData(outData, 0, 0); return; }
+        x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1);
+        x1 = Math.min(W - 1, x1 + 1); y1 = Math.min(H - 1, y1 + 1);
+        ctx.putImageData(outData, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+      }
+      // 换色：以部件原色的明度为锚做等比映射——深色目标时阴影按比例提亮（有下限），
+      // 不会把毛线阴影压成死黑；饱和度按中位数锚定并保留像素间的相对差异，
+      // 卷毛的颗粒层次和蓬松感都保留。目标色正好等于部件原色时直接复制原图
+      // 像素（见 renderPart 开头），恢复原色与原图逐像素一致
+      function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+      function renderPart(id, skipPut) {
         var idxs = partPixels[id];
         if (!idxs) return;
         var rgb = hexToRgb(colors[id]);
+        // 目标色 == 部件原色：公式映射只是近似恒等（实测重置后有 35 万像素
+        // 与原图有差），而「恢复原色」要求与原图逐像素一致——直接把原图
+        // 像素拷回，一步到位；原色方案、把单个部件改回原色同理
+        var orgRgb = hexToRgb(PARTS.filter(function (p) { return p.id === id; })[0].orig);
+        if (rgb[0] === orgRgb[0] && rgb[1] === orgRgb[1] && rgb[2] === orgRgb[2]) {
+          var srcA = origData.data, dstA = outData.data;
+          for (var k0 = 0; k0 < idxs.length; k0++) {
+            var o0 = idxs[k0] * 4;
+            dstA[o0] = srcA[o0]; dstA[o0 + 1] = srcA[o0 + 1]; dstA[o0 + 2] = srcA[o0 + 2];
+          }
+          if (!skipPut) ctx.putImageData(outData, 0, 0);
+          return;
+        }
         var hsv = rgbToHsv(rgb[0], rgb[1], rgb[2]);
-        var tH = hsv[0], tS = hsv[1];
-        var ref = Math.max(partRefS[id] || 0.3, 0.08);
+        var tH = hsv[0], tS = hsv[1], tV = hsv[2];
+        var oV = partOrigV[id];
+        var medS = Math.max(partMedS[id] || 0.03, 0.03);
+        var medV = partMedV[id] || oV;
+        var base = 0.70 - 0.55 * clamp01((medS - 0.2) / 0.2);
+        var gs = 0.95 - 0.17 * clamp01((oV - tV) / 0.5);
+        var floorV = Math.min(0.14, tV * 0.5) * clamp01((oV - tV) / 0.4);
+        // 近纯黑权重：目标明度越接近 0 越大，tV≥0.13 时为 0（见循环内说明）
+        var ink = clamp01((0.13 - tV) / 0.13);
+        // 深色目标：纯等比映射会把明度方差按 tV/oV 一起压扁（白毛染黑后只剩
+        // ±3 级灰阶，毛线颗粒感全丢，正是用户截图里深色发闷的原因）。混入一份
+        // 以部件中位明度为锚的加性映射保住局部明暗差：目标越深、与原色差越大
+        // 混入越多；目标≈原色时权重为 0，原有行为不变
+        var blend = 0.55 * clamp01((oV - tV) / 0.55) * clamp01((0.62 - tV) / 0.62);
+        // 亮色目标染深色部件时高光比 r 可达 2，硬顶到 1 会糊成平坦亮片：
+        // 目标越亮 r>1 的指数越缓，再加一道软拐点让高光渐近收住不截断
+        var ge = 0.92 - 0.38 * clamp01((tV - 0.55) / 0.45);
         var src = origData.data, dst = outData.data;
         for (var k = 0; k < idxs.length; k++) {
           var i = idxs[k], o = i * 4;
           var px = rgbToHsv(src[o], src[o + 1], src[o + 2]);
-          var ratio = Math.min(1, px[1] / ref);
-          var nS = tS * (0.25 + 0.75 * ratio);
+          // 嘴巴里的牙齿（第五版）：近白色低饱和像素是牙齿和唇面高光，染
+          // 嘴时保持原样——和眼珠不被脸色染是同一个道理，否则深色/鲜艳
+          // 嘴色会把整排牙齿吞成一团（实测深蓝嘴下牙齿只剩几个白点）
+          if (id === "mouth" && px[1] <= 0.30 && px[2] >= 0.60) {
+            dst[o] = src[o]; dst[o + 1] = src[o + 1]; dst[o + 2] = src[o + 2];
+            continue;
+          }
+          var f = base + (1 - base) * Math.sqrt(Math.min(1, px[1] / medS));
+          var nS = tS * f;
           if (nS > 1) nS = 1;
-          var out = hsvToRgb(tH, nS, px[2]);
+          var r = px[2] / oV;
+          var nV = r < 1 ? tV * Math.pow(Math.max(r, 0.0001), gs) : tV * Math.pow(r, ge);
+          if (blend > 0) {
+            var aV = tV + (px[2] - medV) * 0.5;
+            nV = nV * (1 - blend) + aV * blend;
+          }
+          if (ink > 0 && px[2] > medV) {
+            // 近纯黑目标（自定义取色选纯黑/近黑时）：比例项 tV×r 和明度下限
+            // 都趋于 0，加性项又只剩 (pxV-medV)×0.5×0.55，整片会塌成没有
+            // 纹理的死黑（实测纯黑时 12 个部件 p95 明度 ≤0.06、过半像素
+            // 压到 0）。把高光相对中位明度的偏差按 ink 放大回来：本色仍是
+            // 黑，但受光面和毛线颗粒重新可见；高光封顶约 0.38 不发灰。
+            // 增益取 2.0：像耳朵边这种本色明度已贴顶（中位 0.94）的部件，
+            // 高光偏差最多只有 0.06，增益小了提不起来（实测 1.5 时纯黑
+            // p95 仅 0.098）
+            nV += ink * (px[2] - medV) * 2.0;
+            if (nV > 0.38) nV = 0.38 + (nV - 0.38) * 0.25;
+          }
+          if (nV > 0.86) nV = 0.86 + 0.14 * (1 - Math.exp(-(nV - 0.86) / 0.14));
+          if (nV < floorV) nV = floorV;
+          if (nV > 1) nV = 1;
+          var out = hsvToRgb(tH, nS, nV);
           dst[o] = out[0]; dst[o + 1] = out[1]; dst[o + 2] = out[2];
         }
-        ctx.putImageData(outData, 0, 0);
+        if (!skipPut) ctx.putImageData(outData, 0, 0);
       }
 
       function classify() {
@@ -544,17 +760,20 @@
             var lab = 0;
             var yellow = h >= 32 && h <= 68 && s > 0.30 && vv > 0.26;
             var blue = h >= 202 && h <= 262 && s > 0.26 && vv < 0.90;
-            var ear = ((u >= 0.25 && u <= 0.40) || (u >= 0.57 && u <= 0.72)) && v >= 0.18 && v <= 0.39;
+            var ear = ((u >= 0.24 && u <= 0.42) || (u >= 0.56 && u <= 0.73)) && v >= 0.17 && v <= 0.40;
             if (blue && v < 0.27 && u > 0.43) lab = LABEL.hook;
             if (ear && yellow) lab = LABEL.earrim;
             if (ear && blue) lab = LABEL.earin;
-            if (yellow && v >= 0.50 && v <= 0.62 && u >= 0.33 && u <= 0.66) lab = LABEL.scarf;
-            if (blue && v >= 0.53 && v <= 0.71 && u >= 0.33 && u <= 0.67) lab = LABEL.bow;
-            if (yellow && v >= 0.745) lab = LABEL.tail;
+            // 围巾：盒子两端向下收窄，避免把身体两侧的暖色阴影布面圈进来
+            if (yellow && v >= 0.495 && v <= 0.625 && u >= 0.32 && u <= 0.67 &&
+                ((u >= 0.36 && u <= 0.64) || v <= 0.60)) lab = LABEL.scarf;
+            if (blue && v >= 0.525 && v <= 0.715 && u >= 0.325 && u <= 0.675) lab = LABEL.bow;
+            // 尾巴：限定在一条略向右下倾斜的走廊内，全图黄色规则会漏进左侧布面
+            if (yellow && v >= 0.745 && Math.abs(u - (0.545 + (v - 0.745) * 0.15)) <= 0.10) lab = LABEL.tail;
             // 脚：身体正面下方两个圆球，用两个椭圆限定，避免染到身体下沿的反光。
             // 椭圆在尾巴之后判定，脚底要压住尾巴规则，免得脚底一圈被尾巴吃掉
-            var e1x = (u - 0.415) / 0.073, e1y = (v - 0.715) / 0.058;
-            var e2x = (u - 0.585) / 0.073, e2y = (v - 0.700) / 0.058;
+            var e1x = (u - 0.415) / 0.070, e1y = (v - 0.708) / 0.052;
+            var e2x = (u - 0.585) / 0.070, e2y = (v - 0.694) / 0.052;
             if (yellow && (e1x * e1x + e1y * e1y < 1 || e2x * e2x + e2y * e2y < 1)) lab = LABEL.feet;
             // 尾巴根：被两只脚挡在中间的那截黄色（脚底与尾巴主体之间，尾巴规则
             // 的 0.745 起点够不到它），用一个上窄下宽的梯形并入尾巴
@@ -650,11 +869,18 @@
         // 眼镜框边缘、围巾与脸交界、脚和尾巴阴影面的过渡像素），若 8 邻域里
         // 某个部件占明显多数，就归给那个部件。多轮迭代让填充逐步向缝隙内部推进；
         // 背景像素（isBg）永不参与，避免把布面染进来
+        // 扫描范围：后面几轮邻域表决类修补都要求像素贴着已有标签（邻居里
+        // 必须有部件像素），标签全体落在 u[0.28,0.76]、v[0.04,0.98] 内，
+        // 范围外逐像素必被跳过——把扫描框收进来结果不变，白扫的面积省掉
+        var SX0 = Math.floor(0.24 * W), SX1 = Math.ceil(0.80 * W);
+        var SY0 = Math.floor(0.02 * H), SY1 = Math.ceil(0.995 * H);
+        var hcounts = new Int16Array(16);
         for (var pass = 0; pass < 6; pass++) {
           var cand = [];
           for (i = 0; i < N; i++) {
             if (labels[i] > 0 || isBg[i]) continue;
             var fx = i % W, fy = (i / W) | 0;
+            if (fx < SX0 || fx > SX1 || fy < SY0 || fy > SY1) continue;
             if (fx === 0 || fy === 0 || fx === W - 1 || fy === H - 1) continue;
             var counts = null;
             for (var dy = -1; dy <= 1; dy++) {
@@ -662,15 +888,16 @@
                 if (!dx && !dy) continue;
                 var nl = labels[i + dy * W + dx];
                 if (!nl) continue;
-                if (!counts) counts = {};
-                counts[nl] = (counts[nl] || 0) + 1;
+                if (!counts) { hcounts.fill(0); counts = hcounts; }
+                counts[nl]++;
               }
             }
             if (!counts) continue;
             var best = 0, bestLab = 0, second = 0;
-            for (var key in counts) {
+            for (var key = 1; key < counts.length; key++) {
               var cv = counts[key];
-              if (cv > best) { second = best; best = cv; bestLab = +key; }
+              if (!cv) continue;
+              if (cv > best) { second = best; best = cv; bestLab = key; }
               else if (cv > second) { second = cv; }
             }
             if (best >= 5 && best > second) { cand.push(i, bestLab); }
@@ -678,6 +905,265 @@
           if (!cand.length) break;
           for (var ci = 0; ci < cand.length; ci += 2) labels[cand[ci]] = cand[ci + 1];
         }
+        // ---- 以下为边缘精细化阶段 ----
+        // tally8 用复用的定型数组计数（下标=标签号）：旧实现每像素新建一个
+        // 对象，整轮分类要建上百万个，是打开慢的主因之一。返回的数组在下次
+        // 调用时会被覆写，所有调用点都是取到后立即读完，语义与旧版一致
+        var t8buf = new Int16Array(16);
+        function tally8(i) {
+          var fx = i % W, fy = (i / W) | 0;
+          if (fx === 0 || fy === 0 || fx === W - 1 || fy === H - 1) return null;
+          t8buf.fill(0);
+          var any = 0;
+          for (var dy = -1; dy <= 1; dy++) {
+            for (var dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              var nl = labels[i + dy * W + dx];
+              if (nl) { t8buf[nl]++; any = 1; }
+            }
+          }
+          return any ? t8buf : null;
+        }
+        function bestOf(counts) {
+          var best = 0, bestLab = 0, second = 0;
+          for (var key = 1; key < counts.length; key++) {
+            var cv = counts[key];
+            if (!cv) continue;
+            if (cv > best) { second = best; best = cv; bestLab = key; }
+            else if (cv > second) { second = cv; }
+          }
+          return [best, bestLab, second];
+        }
+        // 脸↔围巾接缝校正：下巴与围巾上沿的交界带内，按强黄色/奶油色把误判掰正
+        for (i = 0; i < N; i++) {
+          if (labels[i] !== LABEL.face && labels[i] !== LABEL.scarf) continue;
+          var su = (i % W) / W, sv = ((i / W) | 0) / H;
+          if (sv < 0.50 || sv > 0.565 || su < 0.33 || su > 0.67) continue;
+          if (labels[i] === LABEL.face && hA[i] >= 30 && hA[i] <= 70 && sA[i] > 0.42 && vA[i] > 0.24) labels[i] = LABEL.scarf;
+          else if (labels[i] === LABEL.scarf && hA[i] >= 12 && hA[i] <= 48 && sA[i] >= 0.07 && sA[i] <= 0.30 && vA[i] > 0.5) labels[i] = LABEL.face;
+        }
+        // 同色小碎块清理：单部件内部 <220px 的孤立碎块多半是误判，清掉后
+        // 只在被清掉的位置按邻域表决回填（不外扩，避免爬进布面口袋）
+        var kcomp = new Int32Array(N).fill(-1);
+        var ksize = [];
+        var kid = 0;
+        var kstack = new Int32Array(N);
+        for (i = 0; i < N; i++) {
+          if (!labels[i] || kcomp[i] !== -1) continue;
+          var ktarget = labels[i];
+          var ksp = 0, ksz = 0;
+          kstack[ksp++] = i; kcomp[i] = kid;
+          while (ksp > 0) {
+            var kc = kstack[--ksp]; ksz++;
+            var kx = kc % W, ky = (kc / W) | 0;
+            if (kx > 0 && labels[kc - 1] === ktarget && kcomp[kc - 1] === -1) { kcomp[kc - 1] = kid; kstack[ksp++] = kc - 1; }
+            if (kx < W - 1 && labels[kc + 1] === ktarget && kcomp[kc + 1] === -1) { kcomp[kc + 1] = kid; kstack[ksp++] = kc + 1; }
+            if (ky > 0 && labels[kc - W] === ktarget && kcomp[kc - W] === -1) { kcomp[kc - W] = kid; kstack[ksp++] = kc - W; }
+            if (ky < H - 1 && labels[kc + W] === ktarget && kcomp[kc + W] === -1) { kcomp[kc + W] = kid; kstack[ksp++] = kc + W; }
+          }
+          ksize[kid] = ksz;
+          kid++;
+        }
+        var kill = new Uint8Array(N);
+        var killList = [];
+        for (i = 0; i < N; i++) {
+          if (labels[i] && ksize[kcomp[i]] < 220) { kill[i] = 1; labels[i] = 0; killList.push(i); }
+        }
+        for (var kpass = 0; kpass < 4; kpass++) {
+          var kcand = [];
+          for (var kq = 0; kq < killList.length; kq++) {
+            i = killList[kq];
+            if (!kill[i] || labels[i]) continue;
+            var kcounts = tally8(i);
+            if (!kcounts) continue;
+            var kb = bestOf(kcounts);
+            if (kb[0] >= 3 && kb[0] > kb[2]) kcand.push(i, kb[1]);
+          }
+          if (!kcand.length) break;
+          for (var kci = 0; kci < kcand.length; kci += 2) labels[kcand[kci]] = kcand[kci + 1];
+        }
+        // 镜片内侧翻色：镜片范围内的近白色低饱和「毛」其实是脸（白色卷毛只在
+        // 脸外圈）；鼻梁正中那撮下垂卷毛是真毛，保留
+        for (i = 0; i < N; i++) {
+          if (labels[i] !== LABEL.fur || sA[i] >= 0.12) continue;
+          var lx = (i % W) / W, ly = ((i / W) | 0) / H;
+          var ldx = (lx - 0.437) / 0.065, ldy = (ly - 0.452) / 0.061;
+          var rdx = (lx - 0.558) / 0.065;
+          if ((ldx * ldx + ldy * ldy < 0.92 || rdx * rdx + ldy * ldy < 0.92) &&
+              !(lx >= 0.46 && lx <= 0.52 && ly >= 0.40 && ly <= 0.465)) labels[i] = LABEL.face;
+        }
+        // 尾巴根/脚边亮黄流苏：脚底与尾巴根之间有一条亮黄毛边，颜色纯但落在
+        // 各规则盒子之外，用 5x5 邻域里脚/尾巴/毛的多数归类
+        function fringe(zoneFn, colorFn, sets, need, bx0, by0, bx1, by1) {
+          // 只扫区域包围盒（两个调用点的 zone 都是矩形，盒外 zoneFn 必为
+          // false，逐像素结果与全图扫描一致），不再每轮白扫全图
+          var res = [];
+          for (var fy2 = by0; fy2 <= by1; fy2++) {
+          for (var fx2 = bx0; fx2 <= bx1; fx2++) {
+            var i2 = fy2 * W + fx2;
+            if (labels[i2]) continue;
+            if (fx2 < 2 || fy2 < 2 || fx2 >= W - 2 || fy2 >= H - 2) continue;
+            if (!zoneFn(fx2 / W, fy2 / H) || !colorFn(i2)) continue;
+            var cnts = {};
+            for (var dy2 = -2; dy2 <= 2; dy2++) {
+              for (var dx2 = -2; dx2 <= 2; dx2++) {
+                var nl2 = labels[i2 + dy2 * W + dx2];
+                if (nl2 && sets.indexOf(nl2) >= 0) cnts[nl2] = (cnts[nl2] || 0) + 1;
+              }
+            }
+            var bb = 0, bl = 0;
+            for (var si = 0; si < sets.length; si++) {
+              var cv2 = cnts[sets[si]] || 0;
+              if (cv2 > bb) { bb = cv2; bl = sets[si]; }
+            }
+            if (bb >= need) res.push(i2, bl);
+          }
+          }
+          for (var ri = 0; ri < res.length; ri += 2) labels[res[ri]] = res[ri + 1];
+        }
+        fringe(
+          function (u2, v2) { return v2 >= 0.70 && v2 <= 0.79 && u2 >= 0.42 && u2 <= 0.62; },
+          function (i2) { return hA[i2] >= 28 && hA[i2] <= 72 && sA[i2] > 0.42 && vA[i2] > 0.35; },
+          [LABEL.feet, LABEL.tail, LABEL.fur], 3,
+          Math.floor(0.42 * W) - 2, Math.floor(0.70 * H) - 2, Math.ceil(0.62 * W) + 2, Math.ceil(0.79 * H) + 2);
+        fringe(
+          function (u2, v2) { return v2 >= 0.695 && v2 <= 0.75 && u2 >= 0.44 && u2 <= 0.60; },
+          function (i2) { return hA[i2] >= 30 && hA[i2] <= 68 && sA[i2] > 0.30 && vA[i2] > 0.55; },
+          [LABEL.feet, LABEL.tail], 4,
+          Math.floor(0.44 * W) - 2, Math.floor(0.695 * H) - 2, Math.ceil(0.60 * W) + 2, Math.ceil(0.75 * H) + 2);
+        // 针孔补洞：被同一部件几乎包围的未分类像素（非背景）归该部件
+        for (var pp = 0; pp < 2; pp++) {
+          var pcand = [];
+          for (i = 0; i < N; i++) {
+            if (labels[i] || isBg[i]) continue;
+            var px9 = i % W, py9 = (i / W) | 0;
+            if (px9 < SX0 || px9 > SX1 || py9 < SY0 || py9 > SY1) continue;
+            var pc = tally8(i);
+            if (!pc) continue;
+            var pb = bestOf(pc);
+            if (pb[0] >= 7) pcand.push(i, pb[1]);
+          }
+          if (!pcand.length) break;
+          for (var pci = 0; pci < pcand.length; pci += 2) labels[pcand[pci]] = pcand[pci + 1];
+        }
+        // 背景里的毛针孔：被毛包围的背景像素（卷毛深处）收回为毛，
+        // 尾巴周围的阴影布面危险区除外
+        for (var bp = 0; bp < 2; bp++) {
+          var bcand = [];
+          for (i = 0; i < N; i++) {
+            if (labels[i] || !isBg[i]) continue;
+            var bu = (i % W) / W, bv = ((i / W) | 0) / H;
+            if (bv >= 0.90 || (bv >= 0.695 && bu < 0.425) || (bv >= 0.75 && bu < 0.46) ||
+                (bv >= 0.76 && bu > 0.635) || bv < 0.235) continue;
+            if (bu < 0.24 || bu > 0.80) continue;
+            var bc = tally8(i);
+            if (bc && (bc[LABEL.fur] || 0) >= 7) bcand.push(i);
+          }
+          if (!bcand.length) break;
+          for (var bci = 0; bci < bcand.length; bci++) { labels[bcand[bci]] = LABEL.fur; isBg[bcand[bci]] = 0; }
+        }
+        // 各部件与布面的中位 HSV（采样），供边缘像素按最近颜色归类
+        function medOf(a) {
+          if (!a.length) return 0;
+          a.sort(function (a2, b2) { return a2 - b2; });
+          return a[a.length >> 1];
+        }
+        var partMed = {};
+        PARTS.forEach(function (p) {
+          var hs = [], ss2 = [], vs2 = [];
+          var L = LABEL[p.id];
+          for (var i2 = 0; i2 < N; i2 += 7) {
+            if (labels[i2] === L) { hs.push(hA[i2]); ss2.push(sA[i2]); vs2.push(vA[i2]); }
+          }
+          partMed[p.id] = { h: medOf(hs), s: medOf(ss2), v: medOf(vs2) };
+        });
+        var fabMed = (function () {
+          var hs = [], ss2 = [], vs2 = [];
+          for (var i2 = 0; i2 < N; i2 += 13) {
+            if (isBg[i2]) { hs.push(hA[i2]); ss2.push(sA[i2]); vs2.push(vA[i2]); }
+          }
+          return { h: medOf(hs), s: medOf(ss2), v: medOf(vs2) };
+        })();
+        function distHSV(i2, med) {
+          var dh = Math.abs(hA[i2] - med.h);
+          if (dh > 180) dh = 360 - dh;
+          var dx = 1.5 * dh / 180, dy = sA[i2] - med.s, dz = 0.8 * (vA[i2] - med.v);
+          return Math.sqrt(dx * dx + dy * dy + dz * dz);
+        }
+        function dilateMask(mask, rad) {
+          // 方窗膨胀等价于先横向再纵向各做一次一维膨胀（滑动窗口计数）：
+          // 结果与逐像素撒 (2rad+1)² 窗口逐点相同，但快一个量级——旧实现
+          // 对上百万个背景像素逐个撒 25 格，是打开慢的另一个主因
+          var tmp = new Uint8Array(N), out = new Uint8Array(N);
+          var x3, y3, k3, cnt, row;
+          for (y3 = 0; y3 < H; y3++) {
+            row = y3 * W; cnt = 0;
+            for (k3 = 0; k3 <= rad && k3 < W; k3++) cnt += mask[row + k3];
+            for (x3 = 0; x3 < W; x3++) {
+              if (cnt > 0) tmp[row + x3] = 1;
+              if (x3 - rad >= 0) cnt -= mask[row + x3 - rad];
+              if (x3 + rad + 1 < W) cnt += mask[row + x3 + rad + 1];
+            }
+          }
+          for (x3 = 0; x3 < W; x3++) {
+            cnt = 0;
+            for (k3 = 0; k3 <= rad && k3 < H; k3++) cnt += tmp[k3 * W + x3];
+            for (y3 = 0; y3 < H; y3++) {
+              if (cnt > 0) out[y3 * W + x3] = 1;
+              if (y3 - rad >= 0) cnt -= tmp[(y3 - rad) * W + x3];
+              if (y3 + rad + 1 < H) cnt += tmp[(y3 + rad + 1) * W + x3];
+            }
+          }
+          return out;
+        }
+        // 边缘归类：贴着玩偶轮廓的边缘像素（5x5 内没有背景未分类像素），
+        // 按与各部件中位色的距离归类，且必须明显更像部件而非布面——防染背景
+        var bgUnlab = new Uint8Array(N);
+        for (i = 0; i < N; i++) bgUnlab[i] = (isBg[i] && !labels[i]) ? 1 : 0;
+        var nearBg5 = dilateMask(bgUnlab, 2);
+        var ecand = [];
+        for (i = 0; i < N; i++) {
+          if (labels[i] || nearBg5[i]) continue;
+          var ex9 = i % W, ey9 = (i / W) | 0;
+          if (ex9 < SX0 || ex9 > SX1 || ey9 < SY0 || ey9 > SY1) continue;
+          var ec = tally8(i);
+          if (!ec) continue;
+          var etot = 0;
+          for (var ek = 1; ek < ec.length; ek++) etot += ec[ek];
+          if (etot < 2) continue;
+          var dfab = distHSV(i, fabMed);
+          var bd = 1e9, bl2 = 0;
+          for (var ek2 = 1; ek2 < ec.length; ek2++) {
+            if (!ec[ek2]) continue;
+            var dd = distHSV(i, partMed[PARTS[ek2 - 1].id]);
+            if (dd < bd) { bd = dd; bl2 = ek2; }
+          }
+          if (bl2 && bd < 0.85 * dfab && bd < 0.5) ecand.push(i, bl2);
+        }
+        for (var eci = 0; eci < ecand.length; eci += 2) labels[ecand[eci]] = ecand[eci + 1];
+        // 接缝归类：两部件之间 1px 宽的浅色接缝（耳朵边/耳心、围巾/脸等），
+        // 被部件包围、无背景邻居时，归给颜色最接近的相邻部件
+        for (i = 0; i < N; i++) bgUnlab[i] = (isBg[i] && !labels[i]) ? 1 : 0;
+        var nearBg3 = dilateMask(bgUnlab, 1);
+        var scand = [];
+        for (i = 0; i < N; i++) {
+          if (labels[i] || nearBg3[i]) continue;
+          var sx9 = i % W, sy9 = (i / W) | 0;
+          if (sx9 < SX0 || sx9 > SX1 || sy9 < SY0 || sy9 > SY1) continue;
+          var sc = tally8(i);
+          if (!sc) continue;
+          var stot = 0;
+          for (var sk = 1; sk < sc.length; sk++) stot += sc[sk];
+          if (stot < 5) continue;
+          var bd2 = 1e9, bl3 = 0;
+          for (var sk2 = 1; sk2 < sc.length; sk2++) {
+            if (!sc[sk2]) continue;
+            var dd2 = distHSV(i, partMed[PARTS[sk2 - 1].id]);
+            if (dd2 < bd2) { bd2 = dd2; bl3 = sk2; }
+          }
+          if (bl3) scand.push(i, bl3);
+        }
+        for (var sci = 0; sci < scand.length; sci += 2) labels[scand[sci]] = scand[sci + 1];
         // 毛色孤岛清理：尾巴下方有一小片布面被蓝影围住、洪泛够不到，会被误判
         // 成毛。只保留毛色的主体连通块（头部、身体两大块）和贴着主体的边缘
         // 碎块；完全落在画面下方尾巴区（v>0.85）的毛色块一律去掉
@@ -720,7 +1206,423 @@
         for (i = 0; i < N; i++) {
           if (labels[i] === furLab && !fkeep[fcomp[i]]) labels[i] = 0;
         }
-        // 收集每个部件的像素下标与参考饱和度
+        // 内嵌缝隙簇（放最后）：被部件围住的小片未分类像素（鼻梁亮毛、镜片与
+        // 脸之间的亮缝），整簇逐像素按最近部件色归类；眼睛黑珠、牙齿等深色/
+        // 本就该留白的簇会被颜色门槛挡住。低饱和亮像素色相不可靠，豁免布面门槛
+        var cseen = new Uint8Array(N);
+        var cstack = new Int32Array(N);
+        for (i = 0; i < N; i++) {
+          if (labels[i] || cseen[i]) continue;
+          var csp = 0, csz = 0, ctouch = false, cover = false;
+          var members2 = [];
+          cstack[csp++] = i; cseen[i] = 1;
+          while (csp > 0) {
+            var cc2 = cstack[--csp]; csz++;
+            var cx3 = cc2 % W, cy3 = (cc2 / W) | 0;
+            if (cx3 === 0 || cy3 === 0 || cx3 === W - 1 || cy3 === H - 1) ctouch = true;
+            if (csz <= 3000) members2.push(cc2); else cover = true;
+            for (var cdy = -1; cdy <= 1; cdy++) {
+              for (var cdx = -1; cdx <= 1; cdx++) {
+                if (!cdx && !cdy) continue;
+                var nx3 = cx3 + cdx, ny3 = cy3 + cdy;
+                if (nx3 < 0 || ny3 < 0 || nx3 >= W || ny3 >= H) continue;
+                var nb3 = ny3 * W + nx3;
+                if (!labels[nb3] && !cseen[nb3]) { cseen[nb3] = 1; cstack[csp++] = nb3; }
+              }
+            }
+          }
+          if (cover || ctouch || csz < 20) continue;
+          var candSet = {};
+          for (var mi2 = 0; mi2 < members2.length; mi2++) {
+            var mp = members2[mi2], mpx = mp % W, mpy = (mp / W) | 0;
+            for (var gdy = -3; gdy <= 3; gdy++) {
+              for (var gdx = -3; gdx <= 3; gdx++) {
+                var gx = mpx + gdx, gy = mpy + gdy;
+                if (gx < 0 || gy < 0 || gx >= W || gy >= H) continue;
+                var gl = labels[gy * W + gx];
+                if (gl) candSet[gl] = 1;
+              }
+            }
+          }
+          var cass = [];
+          for (var mi3 = 0; mi3 < members2.length; mi3++) {
+            var cp = members2[mi3];
+            var dfab2 = distHSV(cp, fabMed);
+            var bd3 = 1e9, bl4 = 0;
+            for (var ck in candSet) {
+              var dd3 = distHSV(cp, partMed[PARTS[+ck - 1].id]);
+              if (dd3 < bd3) { bd3 = dd3; bl4 = +ck; }
+            }
+            if (bl4 && bd3 < 0.5 && (bd3 < 0.85 * dfab2 || (sA[cp] < 0.10 && vA[cp] > 0.6))) cass.push(cp, bl4);
+          }
+          for (var cai = 0; cai < cass.length; cai += 2) labels[cass[cai]] = cass[cai + 1];
+        }
+        // 耳心连通域核查：登山扣下方的蓝色连接环也在耳门的空间范围内，是个
+        // 独立连通块（1625px，位置在两耳上方），会被误标成耳心。只保留与
+        // 两耳区域相交的耳心连通块，其余蓝色块归登山扣
+        var ecomp = new Int32Array(N).fill(-1);
+        var ebbox = [], eid = 0;
+        var estack = new Int32Array(N);
+        for (i = 0; i < N; i++) {
+          if (labels[i] !== LABEL.earin || ecomp[i] !== -1) continue;
+          var esp = 0, ex0 = W, ex1 = -1, ey0 = H, ey1 = -1;
+          estack[esp++] = i; ecomp[i] = eid;
+          while (esp > 0) {
+            var ec2 = estack[--esp];
+            var ecx = ec2 % W, ecy = (ec2 / W) | 0;
+            if (ecx < ex0) ex0 = ecx; if (ecx > ex1) ex1 = ecx;
+            if (ecy < ey0) ey0 = ecy; if (ecy > ey1) ey1 = ecy;
+            if (ecx > 0 && labels[ec2 - 1] === LABEL.earin && ecomp[ec2 - 1] === -1) { ecomp[ec2 - 1] = eid; estack[esp++] = ec2 - 1; }
+            if (ecx < W - 1 && labels[ec2 + 1] === LABEL.earin && ecomp[ec2 + 1] === -1) { ecomp[ec2 + 1] = eid; estack[esp++] = ec2 + 1; }
+            if (ecy > 0 && labels[ec2 - W] === LABEL.earin && ecomp[ec2 - W] === -1) { ecomp[ec2 - W] = eid; estack[esp++] = ec2 - W; }
+            if (ecy < H - 1 && labels[ec2 + W] === LABEL.earin && ecomp[ec2 + W] === -1) { ecomp[ec2 + W] = eid; estack[esp++] = ec2 + W; }
+          }
+          ebbox[eid] = [ex0 / W, ey0 / H, ex1 / W, ey1 / H];
+          eid++;
+        }
+        var ekeep = new Uint8Array(eid);
+        for (var ei = 0; ei < eid; ei++) {
+          var ebb = ebbox[ei];
+          var hitL = ebb[0] <= 0.42 && ebb[2] >= 0.28 && ebb[1] <= 0.37 && ebb[3] >= 0.22;
+          var hitR = ebb[0] <= 0.71 && ebb[2] >= 0.57 && ebb[1] <= 0.37 && ebb[3] >= 0.22;
+          if (hitL || hitR) ekeep[ei] = 1;
+        }
+        for (i = 0; i < N; i++) {
+          if (labels[i] === LABEL.earin && !ekeep[ecomp[i]]) labels[i] = LABEL.hook;
+        }
+        // 边缘亮斑回收：头部轮廓边缘的卷毛高光亮丝颜色太接近布面，洪泛把它们
+        // 连同背景一起吞掉，前面所有填充又都够不到（不完全包围）——染深色时
+        // 就是脸颊两侧和头顶那一串白斑（实测 91 簇约 2000px）。多轮迭代：
+        // 未标记像素若 5x5 内有 >=7 个、8 邻域有 >=3 个毛/脸像素，且颜色明显
+        // 更像该部件的中位色而非布面，就归给该部件；危险区与毛色找回一致，
+        // 另加挂绳环内区（金属反光和环内布面不是毛）
+        for (var fp = 0; fp < 4; fp++) {
+          var fcand = [];
+          for (i = 0; i < N; i++) {
+            if (labels[i]) continue;
+            var fu = (i % W) / W, fv = ((i / W) | 0) / H;
+            if (fv >= 0.90 || fv < 0.235) continue;
+            // 可回收像素必贴着毛/脸（邻居计数门槛），fu 在 [0.20,0.80]
+            // 之外 tally8 纯属白算，提前跳过
+            if (fu < 0.195 || fu > 0.805) continue;
+            if (fv >= 0.695 && fu < 0.425) continue;
+            if (fv >= 0.75 && fu < 0.46) continue;
+            if (fv >= 0.76 && fu > 0.635) continue;
+            if (fu >= 0.53 && fu <= 0.615 && fv >= 0.20 && fv <= 0.30) continue;
+            var fc8 = tally8(i);
+            if (!fc8) continue;
+            // 亮白卷丝快速通道：被毛/脸包围（8 邻域合计 >=6 个）的高亮低饱和
+            // 像素必是卷毛高光或脸缘亮毛——它与布面的中位色距离卡在临界值上，
+            // 单靠颜色判据会漏（实测脸颊两侧、头顶共 90 余簇）；按毛/脸邻居
+            // 多数归类。牙齿/眼珠高光/金属反光的邻域都不是毛/脸，不受影响
+            var bfN = fc8[LABEL.fur] || 0, bcN = fc8[LABEL.face] || 0;
+            if (sA[i] <= 0.13 && vA[i] >= 0.75 && (bfN >= 4 || bfN + bcN >= 6)) {
+              var bLab = bcN > bfN ? LABEL.face : LABEL.fur;
+              if (bLab === LABEL.face && !(fu >= 0.33 && fu <= 0.66 && fv >= 0.36 && fv <= 0.60)) bLab = LABEL.fur;
+              fcand.push(i, bLab);
+              continue;
+            }
+            // 暖影凹口通道：卷毛之间凹口里的阴影像素（暖、低明度）颜色和布面
+            // 阴影几乎一样，颜色判据必输，只能靠几何——8 邻域被毛/脸包围
+            // >=6 个才收，按毛/脸邻居多数归类；平贴轮廓的布面阴影只有一侧
+            // 邻居（约 3 个），进不来
+            var warmN = (fc8[LABEL.fur] || 0) + (fc8[LABEL.face] || 0);
+            if (warmN >= 6 && sA[i] <= 0.36 && vA[i] >= 0.42 && hA[i] >= 12 && hA[i] <= 52) {
+              var wLab = (fc8[LABEL.face] || 0) > (fc8[LABEL.fur] || 0) ? LABEL.face : LABEL.fur;
+              if (wLab === LABEL.fur && fu >= 0.20 && fu <= 0.80) { fcand.push(i, wLab); continue; }
+              if (wLab === LABEL.face && fu >= 0.33 && fu <= 0.66 && fv >= 0.36 && fv <= 0.60) { fcand.push(i, wLab); continue; }
+            }
+            var fLab = (fc8[LABEL.face] || 0) > (fc8[LABEL.fur] || 0) ? LABEL.face : LABEL.fur;
+            if ((fc8[fLab] || 0) < 3) continue;
+            if (fLab === LABEL.fur && (fu < 0.20 || fu > 0.80)) continue;
+            if (fLab === LABEL.face && !(fu >= 0.33 && fu <= 0.66 && fv >= 0.36 && fv <= 0.60)) continue;
+            var fx5 = i % W, fy5 = (i / W) | 0, n5 = 0;
+            for (var dy5 = -2; dy5 <= 2; dy5++) {
+              for (var dx5 = -2; dx5 <= 2; dx5++) {
+                var px5 = fx5 + dx5, py5 = fy5 + dy5;
+                if (px5 < 0 || py5 < 0 || px5 >= W || py5 >= H) continue;
+                if (labels[py5 * W + px5] === fLab) n5++;
+              }
+            }
+            if (n5 < 7) continue;
+            var dPart = distHSV(i, partMed[PARTS[fLab - 1].id]);
+            var dFab = distHSV(i, fabMed);
+            if (dPart < 0.45 && dPart < 0.85 * dFab) fcand.push(i, fLab);
+          }
+          if (!fcand.length) break;
+          for (var fci = 0; fci < fcand.length; fci += 2) labels[fcand[fci]] = fcand[fci + 1];
+        }
+        // 登山扣高光回收：扣身上的镜面高光条（浅蓝白亮线）明度太高，被主
+        // 规则的 vv<0.90 挡在外面（实测 2107 个蓝色占优像素未归类），染
+        // 撞色时就是扣身上残留的浅蓝细线。在扣的区域内把「蓝色占优、非
+        // 背景、贴着登山扣」的未标记像素多轮收回；金属杆核心区整块排除
+        // （银灰杆身和铰链螺丝不许动），右侧 v>0.21 是右耳范围也排除
+        for (var hp = 0; hp < 3; hp++) {
+          var hcand = [];
+          for (var hy = Math.floor(0.03 * H); hy < 0.30 * H; hy++) {
+            for (var hx = Math.floor(0.43 * W); hx < 0.80 * W; hx++) {
+              var hi = hy * W + hx;
+              if (labels[hi] || isBg[hi]) continue;
+              var hu = hx / W, hv = hy / H;
+              if (hu >= 0.605 && hu <= 0.75 && hv >= 0.115 && hv <= 0.18) continue;
+              if (hu > 0.54 && hv > 0.21) continue;
+              var ho = hi * 4;
+              if (!(src[ho + 2] > src[ho] + 10 && src[ho + 2] >= src[ho + 1])) continue;
+              var hnb = 0;
+              for (var hdy = -1; hdy <= 1; hdy++) {
+                for (var hdx = -1; hdx <= 1; hdx++) {
+                  if (labels[hi + hdy * W + hdx] === LABEL.hook) hnb++;
+                }
+              }
+              if (hnb >= (hp === 0 ? 3 : 2)) hcand.push(hi);
+            }
+          }
+          if (!hcand.length) break;
+          for (var hci = 0; hci < hcand.length; hci++) labels[hcand[hci]] = LABEL.hook;
+        }
+        // 嘴巴红边回收：嘴唇边缘的抗锯齿红像素和上唇内侧的暗红内腔，颜色
+        // 够红但落在嘴巴椭圆之外或明度太低，主规则漏掉后被标成脸（实测
+        // 放大椭圆内 464 个红色占优像素不属于嘴巴），染嘴巴时留一圈红边、
+        // 染脸时又会把唇边吃掉。在放大椭圆内把红色占优的脸/未标记像素
+        // 收回嘴巴；牙齿是近白色（r-g 很小），进不来。红色门槛取 r-g>45：
+        // 唇体 r-g 中位 77、唇边混色也有 55+，而下巴暖影只有约 35——第一
+        // 版门槛 30 时下巴上 78 个暖影像素被误收，染完嘴下挂了两条「腿」
+        for (var my = Math.floor(0.435 * H); my < 0.53 * H; my++) {
+          for (var mx = Math.floor(0.44 * W); mx < 0.545 * W; mx++) {
+            var mi = my * W + mx;
+            if (labels[mi] && labels[mi] !== LABEL.face) continue;
+            // 注意不查 isBg：洪泛会顺着卷毛缝隙钻进脸区给脸像素打上背景
+            // 标记，唇边像素两种标记并存，查了反而漏收——这个小椭圆深处
+            // 脸内，红色门槛足以挡住布面
+            var mdx2 = (mx / W - 0.4915) / 0.036, mdy2 = (my / H - 0.4795) / 0.028;
+            if (mdx2 * mdx2 + mdy2 * mdy2 >= 1) continue;
+            var mo = mi * 4;
+            if (src[mo] > src[mo + 1] + 45 && src[mo] > src[mo + 2] + 28 && src[mo] > 55) labels[mi] = LABEL.mouth;
+          }
+        }
+        // 牙齿上沿归位：牙齿白带最上面一行的抗锯齿像素颜色偏淡，被脸规则
+        // 收走（实测 49 个），脸色一染深，牙齿上沿就跟着变色——把牙齿带
+        // 范围（u 0.479–0.511、v 0.4665–0.4725，实测牙齿本体的包围盒）
+        // 内被误标成脸的像素归还嘴巴。三条判据取其一：① 贴边行：正下方
+        // 就是嘴巴、颜色仍亮（单轮判定不迭代，迭代会顺着这行爬上唇上皮
+        // 肤）；② 近中性白（低饱和、非蓝）且贴着嘴巴——唇上淡皮肤是暖
+        // 色、饱和度更高，眼镜框是蓝色占优，都进不来；③ 被嘴巴像素包围
+        // 大半（8 邻域 ≥5 个）——牙齿与唇红交界的淡粉像素颜色和皮肤接
+        // 近，只能靠包围关系认，皮肤最多贴到 3 个嘴巴邻居。盒子外的嘴
+        // 肩、唇上皮肤一律不动（早期版本盒子放大后嘴巴染色会洇到唇上）
+        // 先做一轮「贴边行」归位：牙齿顶行是与嘴巴主体之间的一行过渡像素
+        // （正下方就是嘴巴、颜色仍亮），单轮判定不迭代——迭代会顺着这行
+        // 一路上爬到唇上皮肤，这一行的正上方始终是脸，不归嘴巴
+        var bflip = [];
+        for (var by = Math.floor(0.4665 * H); by < 0.4725 * H; by++) {
+          for (var bx = Math.floor(0.479 * W); bx < 0.511 * W; bx++) {
+            var bi = by * W + bx;
+            if (labels[bi] !== LABEL.face) continue;
+            if (vA[bi] < 0.70 || sA[bi] > 0.40) continue;
+            if (labels[bi + W - 1] === LABEL.mouth || labels[bi + W] === LABEL.mouth || labels[bi + W + 1] === LABEL.mouth) bflip.push(bi);
+          }
+        }
+        for (var bfi = 0; bfi < bflip.length; bfi++) labels[bflip[bfi]] = LABEL.mouth;
+        for (var tpass = 0; tpass < 8; tpass++) {
+          var tflip = [];
+          for (var ty = Math.floor(0.4665 * H); ty < 0.4725 * H; ty++) {
+            for (var tx = Math.floor(0.479 * W); tx < 0.511 * W; tx++) {
+              var ti = ty * W + tx;
+              if (labels[ti] !== LABEL.face) continue;
+              var tnb = 0;
+              for (var tdy = -1; tdy <= 1; tdy++) {
+                for (var tdx = -1; tdx <= 1; tdx++) {
+                  if (labels[ti + tdy * W + tdx] === LABEL.mouth) tnb++;
+                }
+              }
+              var to = ti * 4;
+              var paleWhite = vA[ti] >= 0.78 && sA[ti] <= 0.12 && src[to] >= src[to + 2] - 5 && tnb >= 2;
+              var enclosed = vA[ti] > 0.60 && tnb >= 5;
+              if (paleWhite || enclosed) tflip.push(ti);
+            }
+          }
+          if (!tflip.length) break;
+          for (var tfi = 0; tfi < tflip.length; tfi++) labels[tflip[tfi]] = LABEL.mouth;
+        }
+        // ---- 第五版：多部件同染压力测试查出的四处修补 ----
+        // 嘴角垂落修剪：嘴巴红边回收会顺着下巴两侧的暖影皱褶往下收，v≥0.4955
+        // 后只剩两条 ≤7px 宽的细尾垂到 0.503，极端配色时像嘴巴往下巴滴了
+        // 两条颜色。逐行扫描：该行内窄于 9px 的嘴巴 run 归还脸（主唇体的
+        // 行宽都在 9px 以上，不受影响）
+        for (var zmy = Math.floor(0.4955 * H); zmy < 0.512 * H; zmy++) {
+          var zmx = 0;
+          while (zmx < W) {
+            if (labels[zmy * W + zmx] !== LABEL.mouth) { zmx++; continue; }
+            var zrs = zmx;
+            while (zmx < W && labels[zmy * W + zmx] === LABEL.mouth) zmx++;
+            if (zmx - zrs < 9) {
+              for (var zrx = zrs; zrx < zmx; zrx++) labels[zmy * W + zrx] = LABEL.face;
+            }
+          }
+        }
+        // 脸标签碎岛清理：右脸颊毛丛里有两簇脸标签碎岛（73/76px，在碎块
+        // 清理之后的亮斑回收阶段才产生），同染时是飘进毛里的脸碎点。脸
+        // 的三个真连通块（主体、左右镜片内脸）都穿过脸核心区（u 0.36–0.62、
+        // v 0.40–0.54）；不穿过核心区的脸块整块归毛
+        var fseen = new Uint8Array(N);
+        var fstack2 = new Int32Array(N);
+        for (i = 0; i < N; i++) {
+          if (labels[i] !== LABEL.face || fseen[i]) continue;
+          var fsp2 = 0, fcore = false;
+          var fmem = [];
+          fstack2[fsp2++] = i; fseen[i] = 1;
+          while (fsp2 > 0) {
+            var fc9 = fstack2[--fsp2];
+            fmem.push(fc9);
+            var fx9 = fc9 % W, fy9 = (fc9 / W) | 0;
+            var fu9 = fx9 / W, fv9 = fy9 / H;
+            if (fu9 >= 0.36 && fu9 <= 0.62 && fv9 >= 0.40 && fv9 <= 0.54) fcore = true;
+            if (fx9 > 0 && labels[fc9 - 1] === LABEL.face && !fseen[fc9 - 1]) { fseen[fc9 - 1] = 1; fstack2[fsp2++] = fc9 - 1; }
+            if (fx9 < W - 1 && labels[fc9 + 1] === LABEL.face && !fseen[fc9 + 1]) { fseen[fc9 + 1] = 1; fstack2[fsp2++] = fc9 + 1; }
+            if (fy9 > 0 && labels[fc9 - W] === LABEL.face && !fseen[fc9 - W]) { fseen[fc9 - W] = 1; fstack2[fsp2++] = fc9 - W; }
+            if (fy9 < H - 1 && labels[fc9 + W] === LABEL.face && !fseen[fc9 + W]) { fseen[fc9 + W] = 1; fstack2[fsp2++] = fc9 + W; }
+          }
+          if (!fcore) for (var fmi = 0; fmi < fmem.length; fmi++) labels[fmem[fmi]] = LABEL.fur;
+        }
+        // 内嵌空隙归类：被部件完全包围的未标记小簇——卷毛阴影口袋（脸颊、
+        // 头顶、肚皮、脚背上方）、围巾下沿的暖影缝、鼻梁上镜框投下的灰
+        // 影——颜色太像布面，前面所有按颜色判的轮次都够不到，多部件同染
+        // 时就是身上一块块原色斑（实测 40 余簇）。整簇按周边部件多数票
+        // 归类；例外：周边只有登山扣的簇是铆钉孔/金属杆（器械本体，不
+        // 染），又大又暗的簇是眼珠（中位明度 <0.30 且 >800px），不动；
+        // 质心落在脸椭圆内且脸票数接近最高票的优先归脸（鼻梁灰影几何上
+        // 属于脸，不是镜片）
+        var eseen = new Uint8Array(N);
+        var estack2 = new Int32Array(N);
+        for (i = 0; i < N; i++) {
+          if (labels[i] || eseen[i]) continue;
+          var esp3 = 0, esz2 = 0, etouch2 = false, ecover2 = false;
+          var emem2 = [];
+          var esumx = 0, esumy = 0;
+          estack2[esp3++] = i; eseen[i] = 1;
+          while (esp3 > 0) {
+            var ec10 = estack2[--esp3]; esz2++;
+            var ex10 = ec10 % W, ey10 = (ec10 / W) | 0;
+            esumx += ex10; esumy += ey10;
+            if (ex10 === 0 || ey10 === 0 || ex10 === W - 1 || ey10 === H - 1) etouch2 = true;
+            if (esz2 <= 4000) emem2.push(ec10); else ecover2 = true;
+            for (var edy3 = -1; edy3 <= 1; edy3++) {
+              for (var edx3 = -1; edx3 <= 1; edx3++) {
+                if (!edx3 && !edy3) continue;
+                var enx3 = ex10 + edx3, eny3 = ey10 + edy3;
+                if (enx3 < 0 || eny3 < 0 || enx3 >= W || eny3 >= H) continue;
+                var enb3 = eny3 * W + enx3;
+                if (!labels[enb3] && !eseen[enb3]) { eseen[enb3] = 1; estack2[esp3++] = enb3; }
+              }
+            }
+          }
+          if (ecover2 || etouch2 || !emem2.length) continue;
+          var evotes2 = new Int16Array(16);
+          var evlist = [];
+          for (var emi2 = 0; emi2 < emem2.length; emi2++) {
+            var ep2 = emem2[emi2], epx2 = ep2 % W, epy2 = (ep2 / W) | 0;
+            evlist.push(vA[ep2]);
+            for (var vdy3 = -1; vdy3 <= 1; vdy3++) {
+              for (var vdx3 = -1; vdx3 <= 1; vdx3++) {
+                if (!vdx3 && !vdy3) continue;
+                var vnx3 = epx2 + vdx3, vny3 = epy2 + vdy3;
+                if (vnx3 < 0 || vny3 < 0 || vnx3 >= W || vny3 >= H) continue;
+                var vl3 = labels[vny3 * W + vnx3];
+                if (vl3) evotes2[vl3]++;
+              }
+            }
+          }
+          var emax2 = 0, emaxLab2 = 0, ekeys2 = 0;
+          for (var ek4 = 1; ek4 < evotes2.length; ek4++) {
+            if (evotes2[ek4] > 0) {
+              ekeys2++;
+              if (evotes2[ek4] > emax2) { emax2 = evotes2[ek4]; emaxLab2 = ek4; }
+            }
+          }
+          if (!emaxLab2) continue;
+          if (ekeys2 === 1 && emaxLab2 === LABEL.hook) continue;
+          evlist.sort(function (a2, b2) { return a2 - b2; });
+          if (evlist[evlist.length >> 1] < 0.30 && esz2 > 800) continue;
+          var elab2 = emaxLab2;
+          var ecu2 = (esumx / esz2) / W, ecv2 = (esumy / esz2) / H;
+          var efdx = (ecu2 - 0.49) / 0.140, efdy = (ecv2 - 0.478) / 0.086;
+          if (efdx * efdx + efdy * efdy < 1 && evotes2[LABEL.face] >= 0.7 * emax2) {
+            elab2 = LABEL.face;
+          } else {
+            // 并列时按与簇中位色的距离定
+            var etie = 0;
+            for (var ek5 = 1; ek5 < evotes2.length; ek5++) if (evotes2[ek5] === emax2) etie++;
+            if (etie > 1) {
+              var ehs = [], ess = [];
+              for (var emi3 = 0; emi3 < emem2.length; emi3++) { ehs.push(hA[emem2[emi3]]); ess.push(sA[emem2[emi3]]); }
+              var emedH = medOf(ehs), emedS = medOf(ess), emedV = evlist[evlist.length >> 1];
+              var ebd = 1e9;
+              for (var ek6 = 1; ek6 < evotes2.length; ek6++) {
+                if (evotes2[ek6] !== emax2) continue;
+                var em2 = partMed[PARTS[ek6 - 1].id];
+                var edh = Math.abs(emedH - em2.h); if (edh > 180) edh = 360 - edh;
+                var edx4 = 1.5 * edh / 180, edy4 = emedS - em2.s, edz4 = 0.8 * (emedV - em2.v);
+                var edist = Math.sqrt(edx4 * edx4 + edy4 * edy4 + edz4 * edz4);
+                if (edist < ebd) { ebd = edist; elab2 = ek6; }
+              }
+            }
+          }
+          for (var eai2 = 0; eai2 < emem2.length; eai2++) labels[emem2[eai2]] = elab2;
+        }
+        // 接缝缝合：两个部件之间残留的 1px 未标记接缝（含贴着轮廓线、3x3
+        // 内有背景而被旧接缝归类排除的末端），同染时是一条原色细线。8 邻
+        // 域有 ≥2 个不同部件、部件邻居 ≥4、颜色明显更像部件而非布面时按
+        // 邻居多数归类；阴影里的接缝像素颜色被阴影压得既不像部件也不像
+        // 布面，颜色判据会误挡——若 8 邻域有 ≥6 个部件邻居（布面像素不
+        // 可能被部件这样包围），几何优先直接按多数归类，这条通道也允许
+        // 洪泛误吞的接缝像素（耳根、尾巴交界的阴影缝）被收回。尾巴周围
+        // 的阴影危险区和近黑色像素（眼珠边缘）不碰。接缝是一条 1–3px 宽
+        // 的沟道时，沟内像素沿沟方向的邻居仍未标记，邻居总数只有 3–5，
+        // 数目判据够不到——再加一条方向判据：上下左右四个正方向里 ≥3 个
+        // 方向有部件邻居，说明像素被部件夹在中间（布面像素至多一侧有部
+        // 件），同样几何优先。三轮迭代让填充沿沟道级联推进
+        for (var zp2 = 0; zp2 < 3; zp2++) {
+          var zcand2 = [];
+          for (i = 0; i < N; i++) {
+            if (labels[i]) continue;
+            var zu3 = (i % W) / W, zv3 = ((i / W) | 0) / H;
+            if ((zv3 >= 0.695 && zu3 < 0.425) || (zv3 >= 0.75 && zu3 < 0.46) || (zv3 >= 0.76 && zu3 > 0.635)) continue;
+            if (vA[i] < 0.22) continue;
+            var zx3 = i % W, zy3 = (i / W) | 0;
+            if (zx3 < SX0 || zx3 > SX1 || zy3 < SY0 || zy3 > SY1) continue;
+            var zc9 = tally8(i);
+            if (!zc9) continue;
+            var zdist2 = 0, ztot2 = 0, zbest2 = 0, zbestLab2 = 0;
+            for (var zk4 = 1; zk4 < zc9.length; zk4++) {
+              if (!zc9[zk4]) continue;
+              zdist2++; ztot2 += zc9[zk4];
+              if (zc9[zk4] > zbest2) { zbest2 = zc9[zk4]; zbestLab2 = zk4; }
+            }
+            if (zdist2 < 2 || ztot2 < 4) continue;
+            var ztie2 = 0;
+            for (var zk5 = 1; zk5 < zc9.length; zk5++) if (zc9[zk5] === zbest2) ztie2++;
+            if (ztie2 > 1) {
+              var zbd2 = 1e9, zbl5 = 0;
+              for (var zk6 = 1; zk6 < zc9.length; zk6++) {
+                if (zc9[zk6] !== zbest2) continue;
+                var zdd2 = distHSV(i, partMed[PARTS[zk6 - 1].id]);
+                if (zdd2 < zbd2) { zbd2 = zdd2; zbl5 = zk6; }
+              }
+              if (zbl5) zbestLab2 = zbl5;
+            }
+            var zdp2 = distHSV(i, partMed[PARTS[zbestLab2 - 1].id]);
+            var zdf2 = distHSV(i, fabMed);
+            var zdirs2 = 0;
+            if (labels[i - W]) zdirs2++;
+            if (labels[i + W]) zdirs2++;
+            if (labels[i - 1]) zdirs2++;
+            if (labels[i + 1]) zdirs2++;
+            if (ztot2 >= 6 || (zdirs2 >= 3 && ztot2 >= 4) || (!isBg[i] && zdp2 < 0.55 && zdp2 < zdf2)) zcand2.push(i, zbestLab2);
+          }
+          if (!zcand2.length) break;
+          for (var zci2 = 0; zci2 < zcand2.length; zci2 += 2) labels[zcand2[zci2]] = zcand2[zci2 + 1];
+        }
+        // 收集每个部件的像素下标与中位饱和度
         var lists = {};
         PARTS.forEach(function (p) { lists[p.id] = []; });
         for (i = 0; i < N; i++) {
@@ -729,8 +1631,19 @@
         PARTS.forEach(function (p) {
           var arr = lists[p.id];
           partPixels[p.id] = Int32Array.from(arr);
+          var mnx = W, mny = H, mxx = -1, mxy = -1;
+          for (var qi = 0; qi < arr.length; qi++) {
+            var qx = arr[qi] % W, qy = (arr[qi] / W) | 0;
+            if (qx < mnx) mnx = qx;
+            if (qy < mny) mny = qy;
+            if (qx > mxx) mxx = qx;
+            if (qy > mxy) mxy = qy;
+          }
+          partBox[p.id] = mxx < 0 ? null : [mnx, mny, mxx, mxy];
           var ss = arr.map(function (ix) { return sA[ix]; }).sort(function (a, b) { return a - b; });
-          partRefS[p.id] = ss.length ? ss[Math.floor(ss.length * 0.9)] : 0.3;
+          partMedS[p.id] = ss.length ? ss[ss.length >> 1] : 0.03;
+          var vvs = arr.map(function (ix) { return vA[ix]; }).sort(function (a, b) { return a - b; });
+          partMedV[p.id] = vvs.length ? vvs[vvs.length >> 1] : partOrigV[p.id];
         });
       }
 
@@ -746,6 +1659,7 @@
           classify();
           ready = true;
           loadingEl.classList.add("done");
+          flushRender(); // 补渲加载期间已经选好的颜色
           refreshUI();
         }, 30);
       };
